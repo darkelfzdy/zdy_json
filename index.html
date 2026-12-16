@@ -2,30 +2,39 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JSON 格式化工具</title>
+<title>JSON 格式化与 Markdown 转换</title>
+<link rel="stylesheet" href="vendor/katex.min.css">
 <style>
 *{box-sizing:border-box}
-:root{--bg:#f4f6fb;--panel:white;--ink:#19243b;--muted:#63718a;--line:#dfe5ef;--blue:#405ce0;--green:#00835f;--num:#bb5310;--bool:#933dc5;--error:#bf3345}
-:root.dark{color-scheme:dark;--bg:#111623;--panel:#192132;--ink:#e2e9ff;--muted:#a7b4ca;--line:#303d53;--blue:#91a7ff;--green:#62dab4;--num:#ffb679;--bool:#dc9cff;--error:#ff8998}
+:root{--bg:#fff6ed;--panel:#fff;--ink:#37251c;--muted:#7c6353;--line:#f0dcca;--accent:#b84200;--solid:#c34804;--green:#147554;--num:#9c4c12;--bool:#963a72;--error:#bf3345;accent-color:var(--accent)}
+:root.dark{color-scheme:dark;--bg:#1c1511;--panel:#2a201a;--ink:#ffefdf;--muted:#cfb6a3;--line:#513b2d;--accent:#ff994f;--green:#81d7ad;--num:#ffcf83;--bool:#fda6d4;--error:#ff8998}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh}
-header,nav,footer,button,a{display:flex;align-items:center;gap:6px}
+header,nav,footer,button,header a{display:flex;align-items:center;gap:6px}
 header{padding:16px 2.4%;background:var(--panel);border-bottom:1px solid var(--line);gap:12px}
-h1{font-size:19px;margin:0 auto 0 0}b{background:#405ce0;color:white;border-radius:10px;padding:7px;font:bold 19px monospace}
-button,a,select{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;padding:7px 9px;cursor:pointer;border-radius:6px;text-decoration:none}
-button:hover,a:hover,select:hover{background:var(--bg);color:var(--blue)}button:disabled{opacity:.45;cursor:default}select{background:var(--panel);border:1px solid var(--line)}
-svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#copy{background:#405ce0;color:white;padding-inline:14px}
+header h1{font-size:19px;margin:0 auto 0 0}header b{background:var(--solid);color:white;border-radius:10px;padding:7px;font:bold 19px monospace}
+button,header a,select{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;padding:7px 9px;cursor:pointer;border-radius:6px;text-decoration:none}
+button:hover,header a:hover,select:hover,button[aria-pressed=true]{background:var(--bg);color:var(--accent)}button:disabled{opacity:.45;cursor:default}select{background:var(--panel);border:1px solid var(--line)}
+nav svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#copy{background:var(--solid);color:white;padding-inline:14px}
 main{display:grid;grid-template-columns:var(--left,40%) 18px 1fr;padding:20px 2.4%;min-height:0;flex:1}
 section{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 3px 10px #18295905}
 nav{padding:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);gap:2px}
-strong{display:flex;align-items:center;gap:7px;margin:0 auto 0 4px}strong svg{color:var(--blue)}
-#handle{cursor:col-resize;touch-action:none;display:grid;place-items:center}#handle:after{content:'';width:4px;height:40px;background:var(--line);border-radius:4px}#handle:hover:after{background:var(--blue)}
+nav strong,.modes{display:flex;align-items:center;gap:3px;margin-right:auto}nav strong svg{color:var(--accent)}
+.modes{font-weight:600;border:1px solid var(--line);border-radius:8px;padding:2px}.modes button{padding:6px 10px}[hidden]{display:none}
+#handle{cursor:col-resize;touch-action:none;display:grid;place-items:center}#handle:after{content:'';width:4px;height:40px;background:var(--line);border-radius:4px}#handle:hover:after{background:var(--accent)}
 footer{font-size:12px;color:var(--muted);padding:10px 16px;border-top:1px solid var(--line);justify-content:space-between}
 .editor,#out{flex:1;min-height:0;font:14px/24px Consolas,monospace}
-.editor{display:flex;padding-top:14px}textarea{flex:1;min-width:0;resize:none;background:none;color:inherit;font:inherit;padding:0 12px;border:none;outline:none;white-space:pre}section:focus-within{border-color:var(--blue)}
+.editor{display:flex;padding-top:14px}textarea{flex:1;min-width:0;resize:none;background:none;color:inherit;font:inherit;padding:0 12px;border:none;outline:none;white-space:pre}section:focus-within{border-color:var(--accent)}
 #lines,.line:before{color:var(--muted);opacity:.75;text-align:right;user-select:none;padding:0 10px;min-width:44px;font-size:12px;white-space:pre}#lines{overflow:hidden}
 #out{padding:14px 0;overflow:auto;white-space:pre}.line{display:flex;align-items:center;width:max-content;min-width:100%}.line:hover{background:var(--bg)}.line:before{content:attr(data-n);box-sizing:border-box}
-.fold{padding:0;width:20px;justify-content:center}.key{color:var(--blue)}.string,.ok{color:var(--green)}.number{color:var(--num)}.literal{color:var(--bool)}.error{color:var(--error)}.hint{color:var(--muted);margin:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.fold{padding:0;width:20px;justify-content:center}.key{color:var(--accent)}.string,.ok{color:var(--green)}.number{color:var(--num)}.literal{color:var(--bool)}.hint{color:var(--muted);margin:18px;white-space:pre-wrap;overflow-wrap:anywhere}.error{color:var(--error)}
+#out.raw{padding:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+#out.preview{padding:20px;white-space:normal;overflow-wrap:anywhere;font:15px/1.7 system-ui,sans-serif}
+.preview>:first-child{margin-top:0}.preview :is(h1,h2,h3,h4,h5,h6){margin:1.2em 0 .5em;line-height:1.35}.preview h2{font-size:1.25em;border-bottom:1px solid var(--line);padding-bottom:6px}
+.preview a,.hljs-keyword,.hljs-title{color:var(--accent)}.preview blockquote{border-left:3px solid var(--accent);margin-left:0;padding-left:14px;color:var(--muted)}
+.preview table{border-collapse:collapse;display:block;overflow:auto}.preview :is(td,th){border:1px solid var(--line);padding:6px 12px}.preview :is(th,pre,code){background:var(--bg)}
+.preview code{border-radius:4px;padding:2px 4px}.preview pre{padding:14px;border-radius:8px;overflow:auto}.preview pre code{padding:0}.preview img{max-width:100%}.preview .diagram{display:block;margin:16px auto}
+.hljs-string,.hljs-attr{color:var(--green)}.hljs-number,.hljs-literal{color:var(--bool)}.hljs-comment{color:var(--muted)}.task-list-item{list-style:none}
 @media(max-width:820px){main{grid-template-columns:100%;grid-template-rows:40% 60%;padding:10px;gap:6px;flex:none;height:max(800px,100dvh - 80px)}#handle,header small{display:none}nav{padding:8px}button{padding:6px}header{gap:6px}h1{font-size:16px}}
 </style>
 <body>
@@ -52,7 +61,11 @@ footer{font-size:12px;color:var(--muted);padding:10px 16px;border-top:1px solid 
   <div id="handle" title="拖动调整宽度"></div>
   <section>
     <nav>
-      <strong><svg viewBox="0 0 24 24"><path d="M3 5h18M8 10h13M8 15h13M3 20h18"/></svg>格式化结果</strong>
+      <div class="modes" role="group" aria-label="输出格式">
+        <button id="json" aria-pressed="true">JSON</button>
+        <button id="markdown" aria-pressed="false">Markdown</button>
+      </div>
+      <button id="toggle" hidden>查看源码</button>
       <select id="indent" aria-label="缩进"><option value="2">2 空格</option><option value="4">4 空格</option></select>
       <button id="expand">全部展开</button><button id="collapse">全部折叠</button>
       <button id="save">下载</button>
@@ -62,6 +75,11 @@ footer{font-size:12px;color:var(--muted);padding:10px 16px;border-top:1px solid 
     <footer role="status"><span id="status"></span><span id="notice"></span></footer>
   </section>
 </main>
+<script src="vendor/markdown-it.min.js"></script>
+<script src="vendor/highlight.min.js"></script>
+<script src="vendor/katex.min.js"></script>
+<script src="vendor/plugin-katex.js"></script>
+<script src="markdown.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const source = $('source'), out = $('out'), indent = $('indent');
@@ -69,7 +87,7 @@ const example = `{"name":"云端书房","id":12345678901234567890,
 "active":true,"location":{"city":"杭州","floor":3},
 "books":[{"title":"山海经","available":true},
 {"title":"诗经","available":false}],"note":null}`;
-let rows = [], compact = '';
+let rows = [], compact = '', markdown = '', mdMode = false, raw = false;
 
 // 只用 JSON.parse 校验语法，格式化保留数字、转义符和键的原始顺序。
 function parse(text) {
@@ -107,6 +125,7 @@ function parse(text) {
 
 function spaces(row) { return ' '.repeat(row.depth * indent.value); }
 function formatted() {
+  if (mdMode) return markdown;
   return rows.map(r => spaces(r) + (r.key ? r.key + ': ' : '') + r.value + r.comma).join('\n');
 }
 
@@ -148,6 +167,7 @@ function draw() {
 
 function update() {
   const text = source.value;
+  out.className = '';
   rows = [];
   $('notice').textContent = '';
   $('count').textContent = `${text.length.toLocaleString()} 字符`;
@@ -156,12 +176,11 @@ function update() {
   const status = $('status');
   status.className = '';
   if (!text.trim()) {
-    out.replaceChildren(element('div','hint','格式化结果将在这里显示'));
+    out.replaceChildren(element('div','hint',mdMode ? '输入 JSON 后将在这里显示 Markdown' : '格式化结果将在这里显示'));
     status.textContent = '等待输入';
   } else {
     try {
       parse(text);
-      draw();
       status.textContent = '✓ JSON 格式正确';
       status.className = 'ok';
     } catch (error) {
@@ -174,7 +193,28 @@ function update() {
     }
   }
   for (const id of ['minify','save','copy','expand','collapse','indent']) $(id).disabled = !rows.length;
+  if (!rows.length) return;
+  if (!mdMode) return draw();
+  markdown = toMarkdown(rows);
+  out.className = raw ? 'raw' : 'preview';
+  out.textContent = markdown;
+  if (!raw) preview(out,markdown,document.documentElement.classList.contains('dark'));
 }
+
+function mode(md, showRaw = false) {
+  mdMode = md;
+  raw = showRaw;
+  $('json').setAttribute('aria-pressed',!md);
+  $('markdown').setAttribute('aria-pressed',md);
+  for (const id of ['indent','expand','collapse']) $(id).hidden = md;
+  $('toggle').hidden = !md;
+  $('toggle').textContent = raw ? '查看预览' : '查看源码';
+  out.scrollTop = out.scrollLeft = 0;
+  update();
+}
+$('json').onclick = () => mode(false);
+$('markdown').onclick = () => mode(true);
+$('toggle').onclick = () => mode(true,!raw);
 
 function load(text) {
   source.value = text;
@@ -185,7 +225,7 @@ function load(text) {
 }
 source.oninput = update;
 source.onscroll = () => $('lines').scrollTop = source.scrollTop;
-$('sample').onclick = () => load(example);
+$('sample').onclick = () => load(mdMode ? markdownExample : example);
 $('clear').onclick = () => load('');
 $('minify').onclick = () => load(compact);
 indent.onchange = draw;
@@ -198,13 +238,13 @@ for (const id of ['expand','collapse']) {
 $('copy').onclick = async () => {
   try {
     await navigator.clipboard.writeText(formatted());
-    $('notice').textContent = '已复制完整 JSON';
+    $('notice').textContent = mdMode ? '已复制 Markdown' : '已复制完整 JSON';
   } catch { $('notice').textContent = '复制失败，请检查剪贴板权限'; }
 };
 $('save').onclick = () => {
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([formatted()], {type:'application/json'}));
-  link.download = 'formatted.json';
+  link.href = URL.createObjectURL(new Blob([formatted()], {type:mdMode ? 'text/markdown;charset=utf-8' : 'application/json'}));
+  link.download = mdMode ? 'converted.md' : 'formatted.json';
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };
@@ -230,6 +270,7 @@ handle.onpointermove = e => {
 function theme(dark) {
   document.documentElement.classList.toggle('dark',dark);
   $('theme').textContent = dark ? '☀' : '☾';
+  if (mdMode && !raw) update();
 }
 theme(matchMedia('(prefers-color-scheme: dark)').matches);
 $('theme').onclick = () => theme(!document.documentElement.classList.contains('dark'));
